@@ -9,11 +9,13 @@
 
 It began as [@dougiteixeira](https://github.com/dougiteixeira)'s custom integration, built on the [Home Assistant core integration](https://www.home-assistant.io/integrations/proxmoxve/) and grown well beyond it; it can run alongside the core one ([what differs](docs/compared-to-core.md)). Everything goes through the Proxmox API with the credentials you give it — nothing is installed on the nodes, except [PVE-mods](docs/hardware-sensors.md) if you want hardware temperatures.
 
+> **本 fork 与上游的差异**：VM 磁盘使用率增加 storage content 回退——无 QEMU Guest Agent 的 VM（爱快 ImmortalWrt 等路由系统装不了 Agent）也能出磁盘数据，上游对这类 VM 恒为 unknown。使用该特性需要 API Token 具有 `VM.Config.Disk` 权限（内置角色 PVEAuditor 不含，需自建角色，如 `PVEAuditor` 全部权限 + `VM.Config.Disk`）。版本号 = 上游版本 + 补丁，如 7.0.1 = 上游 7.0.0 + 本补丁。
+
 ## What you get
 
 - **Cluster** — nodes online, guests running, CPU and memory across the cluster; HA status, backup coverage and Ceph health with the optional cluster credentials; shared storage as one device.
 - **Nodes** — status, CPU, memory, swap, disk, IO delay, load average, version; package updates as a Home Assistant update entity; last backup and failed tasks; replication, subscription and certificate expiry; hardware temperatures, fans and voltages via PVE-mods; physical disks with SMART; ZFS pools.
-- **Virtual machines and containers** — status with QEMU's finer run states, CPU (own and as a share of the host), memory, disk from the guest agent, network, uptime, a file read from inside the guest.
+- **Virtual machines and containers** — status with QEMU's finer run states, CPU (own and as a share of the host), memory, disk from the guest agent, network, uptime, a file read from inside the guest. **This fork:** guests without a (reachable) guest agent get their disk usage from the storage's content listing instead of `unknown`.
 - **Storage** — capacity and the active/enabled/shared flags, per node for local storage and once for shared.
 - **Actions** — start, stop, shutdown, reboot, suspend, resume, hibernate, reset, unlock, snapshot and backup buttons; bulk start/stop/suspend/backup per node; Wake on LAN; arm/disarm HA; and a `proxmoxve_custom.backup` action with all of vzdump's options.
 - **Behaviour** — optional automatic discovery of everything the credentials can see, failover to another cluster node when the configured one goes down, no re-authentication after a node was off overnight, repairs that name the missing privilege, and buttons only where the privilege exists.
